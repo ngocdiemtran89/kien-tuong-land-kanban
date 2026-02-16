@@ -1594,6 +1594,10 @@
                 </div>
             </div>
             <div class="form-group">
+                <label for="taskAssignedDate">Ngày giao việc</label>
+                <input type="date" id="taskAssignedDate">
+            </div>
+            <div class="form-group">
                 <label for="taskDeadline">Hạn chót</label>
                 <input type="date" id="taskDeadline">
             </div>
@@ -1836,6 +1840,9 @@ Ví dụ:
             document.getElementById('taskDesc').value = '';
             document.getElementById('taskPriority').value = 'medium';
             document.getElementById('taskDeadline').value = '';
+            // Set ngày giao việc = today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskAssignedDate').value = today;
             renderAssigneeCheckboxes([]);
             setTimeout(() => document.getElementById('taskTitle').focus(), 100);
         }
@@ -1853,6 +1860,7 @@ Ví dụ:
             document.getElementById('taskDesc').value = task.description || '';
             document.getElementById('taskPriority').value = task.priority;
             document.getElementById('taskDeadline').value = task.deadline || '';
+            document.getElementById('taskAssignedDate').value = task.assignedDate || '';
             // Support both old 'assignee' and new 'assignees' format
             const currentAssignees = task.assignees || (task.assignee ? [task.assignee] : []);
             renderAssigneeCheckboxes(currentAssignees);
@@ -1926,6 +1934,7 @@ Ví dụ:
                     task.assignees = assignees;
                     task.assignee = assignees[0] || ''; // backward compat
                     task.deadline = document.getElementById('taskDeadline').value;
+                    task.assignedDate = document.getElementById('taskAssignedDate').value;
 
                     logTaskHistory('edit', title, { changes: changes.join(' | ') });
                     showNotification('✅ Đã cập nhật công việc!');
@@ -1940,6 +1949,7 @@ Ví dụ:
                     assignees,
                     assignee: assignees[0] || '',
                     deadline: document.getElementById('taskDeadline').value,
+                    assignedDate: document.getElementById('taskAssignedDate').value,
                     status: document.getElementById('taskStatus').value,
                     createdAt: new Date().toISOString()
                 };
@@ -2032,6 +2042,11 @@ Ví dụ:
                         ${deadlineStr ? `
                             <span class="task-deadline ${isOverdue ? 'overdue' : ''}">
                                 📅 ${deadlineStr}
+                            </span>
+                        ` : ''}
+                        ${task.assignedDate ? `
+                            <span class="task-deadline" style="color: var(--primary);">
+                                📝 ${formatDeadline(task.assignedDate)}
                             </span>
                         ` : ''}
                     </div>
@@ -2365,7 +2380,7 @@ Ví dụ:
         }
 
         // ==================== ADMIN PANEL ====================
-        const ADMIN_PASSWORD = 'kt2026';
+        const ADMIN_PASSWORD = 'tam1504';
 
         function logTaskHistory(action, taskTitle, details = {}) {
             // Monthly reset: purge old entries
